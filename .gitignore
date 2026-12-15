@@ -1,0 +1,17 @@
+# Local research, captured pages, generated packages and credentials.
+dist/
+photo-review/
+.codex/
+.agents/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+*-service-account.json
+*.zip
+__pycache__/

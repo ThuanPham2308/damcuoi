@@ -11,7 +11,8 @@ function setup(initiallyReduced = false) {
   let prefersReduced = initiallyReduced;
   let focused, url;
   const observers = [], animations = [], motionListeners = [], scrolls = [];
-  dom.HTMLElement.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 180, height: 48 });
+  let geometryReads = 0;
+  dom.HTMLElement.prototype.getBoundingClientRect = () => { geometryReads++; return { left: 0, top: 0, width: 180, height: 48 }; };
   dom.HTMLElement.prototype.focus = function() { focused = this; };
   dom.HTMLElement.prototype.scrollIntoView = function(options) { scrolls.push({ id: this.id, options }); };
   dom.HTMLElement.prototype.animate = function() {
@@ -39,7 +40,7 @@ function setup(initiallyReduced = false) {
     target.dispatchEvent(event);
     return event;
   }
-  return { document, animations, observers, scrolls, send,
+  return { document, animations, observers, scrolls, send, get geometryReads() { return geometryReads; },
     get focused() { return focused; }, get url() { return url; },
     reduce() { prefersReduced = true; motionListeners.forEach(listener => listener()); } };
 }
@@ -49,6 +50,7 @@ const button = ui.document.getElementById('copyAddress');
 let actions = 0;
 button.addEventListener('click', () => actions++);
 ui.send(button, 'pointerdown', { button: 0, clientX: 20, clientY: 15 });
+assert.equal(ui.geometryReads, 1);
 assert.equal(button.querySelectorAll('.tap-wave').length, 1);
 assert.equal(button.querySelector('.tap-wave').getAttribute('aria-hidden'), 'true');
 ui.send(button, 'click', { detail: 1 });
@@ -71,7 +73,7 @@ button.removeAttribute('aria-busy');
 results.push('Keyboard feedback works; disabled and busy buttons skip effects');
 
 assert.equal(ui.document.querySelectorAll('.ambient-dust').length, 3);
-assert.equal(ui.document.querySelectorAll('.ambient-dust i').length, 21);
+assert.equal(ui.document.querySelectorAll('.ambient-dust i').length, 6);
 const visibility = ui.observers[0], hero = visibility.targets.find(target => target.classList.contains('hero-text'));
 visibility.callback([{ target: hero, isIntersecting: true }]);
 assert.ok(hero.classList.contains('is-in-view'));

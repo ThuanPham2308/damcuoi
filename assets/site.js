@@ -4,7 +4,6 @@
   const gate = $('gate'), site = $('site');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const address = 'Khu phố 3, phường Bảo Vinh, thành phố Đồng Nai, Việt Nam';
-  const mapURL = 'https://maps.app.goo.gl/tN1MFNwWgHtg9vhK6';
   let opened = false, opening = false, toastTimer, gallery;
   site.inert = true;
 
@@ -40,39 +39,62 @@
   if (window.AOS && !reduce.matches) {
     document.querySelectorAll('.reveal').forEach(el => {
       el.dataset.aos = 'fade-up';
-      el.dataset.aosDuration = '800';
+      el.dataset.aosDuration = '450';
     });
-    document.querySelectorAll('.event').forEach((el, i) => el.dataset.aosDelay = String(i * 100));
+    document.querySelectorAll('.event').forEach((el, i) => el.dataset.aosDelay = String(i * 50));
     document.querySelectorAll('.overview-heading,.overview-information').forEach((el, i) => {
       el.dataset.aos = 'fade-up';
-      el.dataset.aosDelay = String(i * 100);
+      el.dataset.aosDelay = String(i * 50);
     });
-    document.querySelectorAll('.gallery-item img').forEach((el, i) => {
-      el.dataset.aos = 'fade';
-      el.dataset.aosDuration = '700';
-      el.dataset.aosDelay = String((i % 2) * 50);
-    });
-    AOS.init({ once: true, mirror: false, offset: 35, duration: 700, easing: 'ease-out-cubic', disableMutationObserver: true, disable: () => reduce.matches });
+    AOS.init({ once: true, mirror: false, offset: 0, duration: 450, throttleDelay: 50, easing: 'ease-out-cubic', disableMutationObserver: true, disable: () => reduce.matches });
     reduce.addEventListener('change', () => {
       if (reduce.matches) document.querySelectorAll('[data-aos]').forEach(el => el.removeAttribute('data-aos'));
     });
   }
 
-  function petals() {
-    if (reduce.matches) return;
-    const host = $('petals');
-    host.replaceChildren();
-    for (let i = 0; i < 22; i++) {
-      const el = document.createElement('i');
-      el.className = 'petal';
-      el.style.left = Math.random() * 100 + '%';
-      el.style.setProperty('--dur', (3.5 + Math.random() * 2.5) + 's');
-      el.style.setProperty('--delay', Math.random() + 's');
-      el.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
-      host.append(el);
-    }
-    setTimeout(() => host.replaceChildren(), 7500);
+  let petalTimer;
+  function stopPetals() {
+    clearTimeout(petalTimer);
+    petalTimer = undefined;
+    $('petals').replaceChildren();
   }
+  function petals() {
+    stopPetals();
+    if (!opened || reduce.matches || document.hidden) return;
+    const host = $('petals');
+    const batch = document.createDocumentFragment();
+    const smallScreen = matchMedia('(max-width: 760px)').matches;
+    const count = smallScreen ? 32 : 48;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('i');
+      el.className = i % 5 === 0 ? 'petal blossom' : 'petal';
+      el.style.left = Math.random() * 100 + '%';
+      el.style.setProperty('--dur', (7 + Math.random() * 5) + 's');
+      el.style.setProperty('--delay', Math.random() * 8 + 's');
+      el.style.setProperty('--drift', (Math.random() * 220 - 110) + 'px');
+      el.style.setProperty('--turn', (Math.random() * 120 - 60) + 'deg');
+      const size = (smallScreen ? 7 : 9) + Math.random() * 7;
+      el.style.width = size + 'px';
+      el.style.height = size * (i % 5 === 0 ? 1 : 1.35) + 'px';
+      batch.append(el);
+    }
+    host.append(batch);
+    // The last delayed petal has time to leave before a quiet interval.
+    petalTimer = setTimeout(() => {
+      host.replaceChildren();
+      if (opened && !reduce.matches && !document.hidden) {
+        petalTimer = setTimeout(petals, 4500 + Math.random() * 4500);
+      }
+    }, 20500);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPetals();
+    else if (opened) petals();
+  });
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) stopPetals();
+    else if (opened && !document.hidden) petals();
+  });
 
   function openGate() {
     if (opening || opened) return;
@@ -91,8 +113,8 @@
       gate.setAttribute('aria-hidden', 'true');
       gate.inert = true;
       window.AOS?.refresh();
-      petals();
-    }, reduce.matches ? 0 : 1450);
+      petalTimer = setTimeout(petals, 320);
+    }, reduce.matches ? 0 : 850);
   }
   $('openGate').addEventListener('click', openGate);
   $('seal').addEventListener('click', openGate);
@@ -107,7 +129,7 @@
     $('openGate').disabled = $('seal').disabled = false;
     $('seal').focus({ preventScroll: true });
     site.inert = true;
-    $('petals').replaceChildren();
+    stopPetals();
   });
   gate.addEventListener('keydown', event => {
     if (event.key !== 'Tab' || opening) return;
@@ -134,6 +156,8 @@
   updateTimer();
   setInterval(updateTimer, 1000);
 
+  const heroImage = document.querySelector('.hero-photo>img');
+  heroImage?.decode?.().catch(() => {});
   const music = $('music'), musicBtn = $('musicToggle');
   music.volume = .38;
   let musicChosen = false, musicPending = false;
@@ -178,13 +202,25 @@
     gallery = GLightbox({ selector: '.glightbox', touchNavigation: true, keyboardNavigation: true, zoomable: true,
       draggable: true, loop: true, preload: false, openEffect: reduce.matches ? 'none' : 'fade',
       closeEffect: reduce.matches ? 'none' : 'fade', slideEffect: reduce.matches ? 'none' : 'slide' });
-    let counter, galleryTrigger;
-    document.querySelectorAll('.glightbox').forEach(a => a.addEventListener('click', () => { galleryTrigger = a; }));
+    let counter, originalLink, galleryTrigger;
+    const galleryLinks = [...document.querySelectorAll('.glightbox')];
+    galleryLinks.forEach(a => a.addEventListener('click', () => { galleryTrigger = a; }));
+    function updateOriginal(index) {
+      const source = galleryLinks[index]?.dataset.original;
+      if (!originalLink || !source) return;
+      originalLink.href = source;
+      originalLink.download = source.split('/').pop();
+    }
     gallery.on('open', () => {
       counter = document.createElement('div');
       counter.className = 'gallery-counter';
       counter.setAttribute('aria-live', 'polite');
       document.querySelector('.glightbox-container').append(counter);
+      originalLink = document.createElement('a');
+      originalLink.className = 'gallery-original';
+      originalLink.textContent = 'Tải ảnh gốc';
+      document.querySelector('.glightbox-container').append(originalLink);
+      updateOriginal(gallery.getActiveSlideIndex());
       counter.textContent = String(gallery.getActiveSlideIndex() + 1).padStart(2, '0') + ' / 12';
       const controls = [['.gclose', 'Đóng ảnh'], ['.gnext', 'Ảnh tiếp theo'], ['.gprev', 'Ảnh trước']];
       controls.forEach(([selector, label]) => document.querySelector(selector)?.setAttribute('aria-label', label));
@@ -192,8 +228,9 @@
     });
     gallery.on('slide_changed', ({ current }) => {
       if (counter) counter.textContent = String(current.index + 1).padStart(2, '0') + ' / 12';
+      updateOriginal(current.index);
     });
-    gallery.on('close', () => { counter?.remove(); galleryTrigger?.focus({ preventScroll: true }); });
+    gallery.on('close', () => { counter?.remove(); originalLink?.remove(); galleryTrigger?.focus({ preventScroll: true }); });
   }
 
   document.querySelectorAll('img').forEach(img => {
@@ -211,17 +248,29 @@
     if (img.complete && img.naturalWidth === 0) failed();
   });
 
-  let scrollQueued = false;
+  const progressBar = $('readingProgress'), topButton = $('topBtn'), navigation = document.querySelector('nav');
+  let scrollQueued = false, scrollRange = 0, lastProgress = -1, topVisible, navScrolled;
+  function refreshScrollMetrics() {
+    scrollRange = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    updateScroll();
+  }
   function updateScroll() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    $('readingProgress').style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
-    $('topBtn').classList.toggle('is-visible', scrollY > 480);
-    document.querySelector('nav')?.classList.toggle('is-scrolled', scrollY > 24);
+    const progress = scrollRange > 0 ? Math.min(1, Math.max(0, scrollY / scrollRange)) : 0;
+    if (Math.abs(progress - lastProgress) > .001) {
+      progressBar.style.transform = 'scaleX(' + progress + ')';
+      lastProgress = progress;
+    }
+    const nextTop = scrollY > 480, nextNav = scrollY > 24;
+    if (nextTop !== topVisible) { topButton.classList.toggle('is-visible', nextTop); topVisible = nextTop; }
+    if (nextNav !== navScrolled) { navigation?.classList.toggle('is-scrolled', nextNav); navScrolled = nextNav; }
     scrollQueued = false;
   }
   addEventListener('scroll', () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(updateScroll); } }, { passive: true });
-  addEventListener('resize', updateScroll, { passive: true });
-  updateScroll();
+  addEventListener('resize', refreshScrollMetrics, { passive: true });
+  addEventListener('load', refreshScrollMetrics, { once: true });
+  if ('ResizeObserver' in window) new ResizeObserver(refreshScrollMetrics).observe(document.documentElement);
+  document.fonts?.ready?.then(refreshScrollMetrics);
+  refreshScrollMetrics();
   $('topBtn').addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
     document.querySelector('.nav-mark').focus({ preventScroll: true });
@@ -259,31 +308,6 @@
   }
   $('copyAddress').addEventListener('click', event => copyOrShow(address, 'Đã sao chép địa chỉ. Hẹn gặp bạn tại buổi tiệc!', event.currentTarget));
 
-  const events = [['Bữa cơm thân mật', '20261226T103000Z'], ['Lễ vu quy', '20261227T013000Z'], ['Tiệc rượu chung vui', '20261227T040000Z']];
-  const icsEscape = text => text.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
-  function saveFile(data, name, type) {
-    const url = URL.createObjectURL(new Blob([data], { type }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = name;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  document.querySelectorAll('[data-calendar]').forEach(button => button.addEventListener('click', () => {
-    const i = Number(button.dataset.calendar), [name, start] = events[i];
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z/, 'Z');
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dao Long Wedding//VI', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:dao-long-' + i + '-2026@wedding.local', 'DTSTAMP:' + stamp, 'DTSTART:' + start,
-      'SUMMARY:' + icsEscape(name + ' — Hồng Đào & Thanh Long'), 'LOCATION:' + icsEscape(address),
-      'URL:' + mapURL, 'DESCRIPTION:' + icsEscape('Trân trọng kính mời bạn đến chung vui cùng gia đình. Bản đồ: ' + mapURL),
-      'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-    saveFile(ics, 'Dao-Long-' + (i + 1) + '.ics', 'text/calendar;charset=utf-8');
-    feedback(button, 'Đã tải lịch hẹn');
-    toast('Đã tải lịch hẹn. Mở file vừa tải để thêm vào lịch của bạn.');
-  }));
-
   let reply = '';
   function attendanceSync() {
     const attending = $('attendance').selectedIndex === 0;
@@ -303,26 +327,27 @@
       + ($('attendance').selectedIndex === 0 ? '\nSố người: ' + $('guests').value + '\nBuổi: ' + $('session').value : '')
       + ($('wish').value.trim() ? '\nLời chúc: ' + $('wish').value.trim() : '');
     $('rsvpResult').textContent = reply;
+    $('resultBox').dataset.guest = name;
     $('resultBox').hidden = false;
+    refreshScrollMetrics();
     $('rsvpResult').setAttribute('tabindex', '-1');
     $('rsvpResult').focus({ preventScroll: true });
     $('resultBox').scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'center' });
-    toast('Lời phúc đáp đã sẵn sàng. Bạn hãy chia sẻ cho Đào & Long nhé!');
+    toast('Lời phúc đáp đã sẵn sàng. Bạn có thể tải thiệp và lưu nội dung về máy.');
   });
   $('copyReply').addEventListener('click', event => copyOrShow(reply, 'Đã sao chép lời phúc đáp.', event.currentTarget));
-  async function share(data, fallback, button) {
-    if (navigator.share) {
-      try { await navigator.share(data); return; }
-      catch (error) { if (error.name === 'AbortError') return; }
-    }
-    await copyOrShow(fallback, 'Đã sao chép nội dung để chia sẻ.', button);
-  }
-  $('shareReply').addEventListener('click', event => share({ title: 'Phúc đáp thiệp cưới Đào & Long', text: reply }, reply, event.currentTarget));
-  $('shareSite').addEventListener('click', event => {
-    if (location.protocol === 'file:') { toast('Đưa thiệp lên hosting để chia sẻ đường dẫn với mọi người nhé.'); return; }
-    const url = new URL(location.href);
-    url.hash = '';
-    share({ title: 'Thiệp cưới Hồng Đào & Thanh Long', url: url.href }, url.href, event.currentTarget);
+  $('downloadReply').addEventListener('click', event => {
+    if (!reply) return;
+    const url = URL.createObjectURL(new Blob(['\uFEFF', reply], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Phuc-dap-Dao-Long.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    feedback(event.currentTarget, 'Đã tạo file');
+    toast('Đã tạo file lời phúc đáp để tải về máy.');
   });
   $('seal').focus({ preventScroll: true });
 })();

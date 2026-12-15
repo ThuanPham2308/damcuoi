@@ -45,6 +45,12 @@ nav.is-scrolled{background:#fffaf2f5;box-shadow:0 6px 24px #352b2910}
 .is-in-view>.ambient-dust i{animation-play-state:running}
 .gate-done .ambient-dust i,body.sealed .hero-text .ambient-dust i{animation-play-state:paused}
 .effects-paused .ambient-dust i,.effects-paused .music-bars i,.effects-paused .petal{animation-play-state:paused}
+#petals{pointer-events:none;contain:strict}
+.petal{opacity:0;animation-name:petal-descent;animation-timing-function:linear;box-shadow:inset 0 1px 2px #fff6e955;will-change:transform}
+.petal:nth-child(3n){background:linear-gradient(140deg,#fff4e4,#e7c7b4)}
+.petal:nth-child(4n){background:linear-gradient(140deg,#efc4bb,#c37986)}
+.petal.blossom{border-radius:0;box-shadow:none;background:radial-gradient(circle at 50% 50%,#b59155 0 11%,transparent 13%),radial-gradient(ellipse at 50% 24%,#f7ded1 0 24%,transparent 26%),radial-gradient(ellipse at 77% 44%,#edc5b6 0 23%,transparent 25%),radial-gradient(ellipse at 67% 76%,#f4d6c9 0 24%,transparent 26%),radial-gradient(ellipse at 32% 76%,#edc5b6 0 24%,transparent 26%),radial-gradient(ellipse at 23% 43%,#f7ded1 0 24%,transparent 26%)}
+@keyframes petal-descent{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(var(--turn,0deg))}8%{opacity:.68}35%{transform:translate3d(calc(var(--drift) * .35),35vh,0) rotate(150deg)}70%{opacity:.6;transform:translate3d(calc(var(--drift) * .7),76vh,0) rotate(310deg)}100%{opacity:0;transform:translate3d(var(--drift),112vh,0) rotate(470deg)}}
 .timer strong{display:block;backface-visibility:hidden}
 @keyframes hero-arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes photo-arrive{from{opacity:.5}to{opacity:1}}

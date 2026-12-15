@@ -1,18 +1,17 @@
 (() => {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const precisePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const controls = '.btn,.gate-open-btn,.float-tools button,.quick-rsvp';
   const activeAnimations = new Set();
 
   // Use native button/link behavior; visual feedback never consumes the action.
-  function ripple(control, x, y) {
+  function ripple(control, x, y, rect) {
     if (reduced.matches || control.disabled || control.getAttribute('aria-busy') === 'true') return;
-    const rect = control.getBoundingClientRect();
+    rect ||= control.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     control.querySelectorAll('.tap-wave').forEach(el => el.remove());
     const wave = document.createElement('i');
-    const diameter = Math.hypot(rect.width, rect.height) * 2;
+    const diameter = Math.min(220, Math.max(rect.width, rect.height) * 1.25);
     wave.className = 'tap-wave';
     wave.setAttribute('aria-hidden', 'true');
     wave.style.width = wave.style.height = diameter + 'px';
@@ -20,9 +19,14 @@
     wave.style.top = (y ?? rect.height / 2) - diameter / 2 + 'px';
     control.append(wave);
     if (typeof wave.animate !== 'function') { wave.remove(); return; }
+    if (activeAnimations.size >= 4) {
+      const oldest = activeAnimations.values().next().value;
+      activeAnimations.delete(oldest);
+      oldest.cancel();
+    }
     const animation = wave.animate(
       [{ transform: 'scale(0)', opacity: .24 }, { transform: 'scale(1)', opacity: 0 }],
-      { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' });
+      { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
     activeAnimations.add(animation);
     const done = () => { wave.remove(); activeAnimations.delete(animation); };
     animation.finished.then(done, done);
@@ -32,7 +36,7 @@
     const control = event.target.closest?.(controls);
     if (!control) return;
     const rect = control.getBoundingClientRect();
-    ripple(control, event.clientX - rect.left, event.clientY - rect.top);
+    ripple(control, event.clientX - rect.left, event.clientY - rect.top, rect);
   }, { passive: true });
   document.addEventListener('click', event => {
     if (event.detail !== 0) return;
@@ -50,7 +54,7 @@
       const layer = document.createElement('div');
       layer.className = 'ambient-dust';
       layer.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 2; i++) {
         const dot = document.createElement('i');
         dot.style.left = (8 + Math.random() * 84) + '%';
         dot.style.top = (15 + Math.random() * 70) + '%';
@@ -70,28 +74,6 @@
       replyVisibility.observe(reply);
     }
   }
-
-  // Pointer-following light is desktop-only and stops on leaving the card.
-  document.querySelectorAll('.event,.rsvp-card').forEach(card => {
-    let frame = 0, latest;
-    card.addEventListener('pointermove', event => {
-      if (!precisePointer.matches || reduced.matches || event.pointerType === 'touch') return;
-      latest = event;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--light-x', (latest.clientX - rect.left) + 'px');
-        card.style.setProperty('--light-y', (latest.clientY - rect.top) + 'px');
-        card.classList.add('has-pointer');
-        frame = 0;
-      });
-    }, { passive: true });
-    card.addEventListener('pointerleave', () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      card.classList.remove('has-pointer');
-    });
-  });
 
   // Preserve native smooth scrolling and provide a useful keyboard focus target.
   document.querySelectorAll('a[href^="#"]').forEach(link => {

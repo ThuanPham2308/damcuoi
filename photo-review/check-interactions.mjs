@@ -10,6 +10,9 @@ const { document, window: dom } = parseHTML(html);
 const byId = id => document.getElementById(id);
 const timers = [], downloads = [], copied = [], prompts = [], calls = [];
 let activeElement, reduced = false;
+let scrollHeightReads = 0;
+const windowListeners = new Map();
+Object.defineProperty(document.documentElement, 'scrollHeight', { get: () => { scrollHeightReads++; return 12000; } });
 Object.defineProperty(document, 'activeElement', { get: () => activeElement });
 dom.HTMLElement.prototype.focus = function() { activeElement = this; };
 dom.HTMLElement.prototype.scrollIntoView = function() {};
@@ -36,12 +39,12 @@ const env = {
   setTimeout: (fn, ms) => { const timer = { fn, ms }; timers.push(timer); return timer; },
   clearTimeout: timer => { if (timer) timer.cancelled = true; }, setInterval() {},
   requestAnimationFrame: fn => fn(), innerHeight: 800, scrollY: 0,
-  addEventListener() {}, scrollTo: options => calls.push(['scroll', options]),
+  addEventListener: (type, fn) => windowListeners.set(type, fn), scrollTo: options => calls.push(['scroll', options]),
   prompt: text => prompts.push(text), isSecureContext: true,
   AOS: { init: config => calls.push(['aos', config]), refresh: () => calls.push('aos-refresh') },
 };
 const galleryEvents = {};
-env.GLightbox = config => { calls.push(['gallery', config]); return { on: (type, fn) => galleryEvents[type] = fn }; };
+env.GLightbox = config => { calls.push(['gallery', config]); return { on: (type, fn) => galleryEvents[type] = fn, getActiveSlideIndex: () => 0 }; };
 env.window = env;
 vm.runInNewContext(source, env);
 const tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
@@ -50,6 +53,7 @@ export const results = [];
 assert.equal(byId('gateGuest').textContent, 'Trân trọng kính mời Khach Moi');
 assert.equal(byId('name').value, 'Khach Moi');
 assert.equal(byId('site').inert, true);
+assert.equal(byId('downloadInvitation').closest('#resultBox').hidden, true);
 assert.equal(byId('musicToggle').getAttribute('aria-pressed'), 'true');
 results.push('Guest personalization and autoplay state');
 
@@ -64,28 +68,39 @@ results.push('Music toggles correctly and respects an explicit pause');
 
 byId('openGate').click();
 assert.equal(byId('openGate').disabled, true);
-const transition = timers.find(timer => timer.ms === 1450); assert.ok(transition); transition.fn();
+const transition = timers.find(timer => timer.ms === 850); assert.ok(transition); transition.fn();
 assert.equal(byId('site').inert, false);
 assert.equal(byId('gate').inert, true);
 assert.ok(!document.body.classList.contains('sealed'));
+assert.equal(byId('petals').children.length, 0);
+timers.find(timer => timer.ms === 320 && !timer.cancelled).fn();
+assert.ok(byId('petals').children.length > 22 && byId('petals').children.length <= 48);
+assert.ok(byId('petals').querySelector('.blossom'));
+const waveEnd = timers.find(timer => timer.ms === 20500 && !timer.cancelled);
+assert.ok(waveEnd);
+waveEnd.fn();
+assert.equal(byId('petals').children.length, 0);
+const nextWave = timers.find(timer => timer.ms >= 4500 && timer.ms <= 9000 && !timer.cancelled);
+assert.ok(nextWave);
+nextWave.fn();
+assert.ok(byId('petals').children.length > 22);
+document.hidden = true;
+document.dispatchEvent(new dom.Event('visibilitychange'));
+assert.equal(byId('petals').children.length, 0);
+document.hidden = false;
+document.dispatchEvent(new dom.Event('visibilitychange'));
+assert.ok(byId('petals').children.length > 22);
+results.push('Flower waves repeat after a quiet interval and stop/resume with tab visibility');
 byId('replay').click();
 assert.equal(byId('site').inert, true);
 assert.equal(byId('seal').disabled, false);
+assert.equal(byId('petals').children.length, 0);
 results.push('Envelope opening, focus target, double-click guard and replay');
 
 byId('copyAddress').click(); await tick();
 assert.match(copied.at(-1), /Khu phố 3/);
 assert.ok(byId('copyAddress').classList.contains('is-success'));
 results.push('Copy address and success feedback');
-
-for (const button of document.querySelectorAll('[data-calendar]')) button.click();
-const calendarTexts = await Promise.all(downloads.map(blob => blob.text()));
-assert.equal(calendarTexts.length, 3);
-['20261226T103000Z', '20261227T013000Z', '20261227T040000Z'].forEach((stamp, i) => {
-  assert.ok(calendarTexts[i].includes('DTSTART:' + stamp));
-  assert.ok(calendarTexts[i].includes('URL:https://maps.app.goo.gl/tN1MFNwWgHtg9vhK6'));
-});
-results.push('All three downloadable calendars have the correct date, time and map');
 
 byId('wish').value = '<script>alert(1)</script> Chúc hạnh phúc!';
 byId('rsvpForm').dispatchEvent(new dom.Event('submit', { cancelable: true }));
@@ -105,12 +120,14 @@ byId('rsvpForm').dispatchEvent(new dom.Event('submit', { cancelable: true }));
 assert.ok(!byId('rsvpResult').textContent.includes('Số người:'));
 results.push('Declining RSVP disables and omits guest/session fields');
 
-const oldCopies = copied.length;
-env.navigator.share = async () => { const error = new Error('cancel'); error.name = 'AbortError'; throw error; };
-byId('shareReply').click(); await tick(); assert.equal(copied.length, oldCopies);
-delete env.navigator.share;
-byId('shareReply').click(); await tick(); assert.equal(copied.length, oldCopies + 1);
-results.push('Share cancellation is respected; clipboard fallback works');
+byId('downloadReply').click(); await tick();
+assert.equal(downloads.length, 1);
+assert.match(await downloads[0].text(), /Rất tiếc, mình không thể tham dự/);
+assert.ok(calls.includes('Phuc-dap-Dao-Long.txt'));
+assert.equal(byId('shareReply'), null);
+assert.equal(byId('shareSite'), null);
+assert.equal(byId('resultBox').dataset.guest, 'Khach Moi');
+results.push('Reply downloads as UTF-8 text; invitation download appears after reply; share buttons removed');
 
 const sampleImage = document.querySelector('.gallery-item img');
 sampleImage.dispatchEvent(new dom.Event('error'));
@@ -119,7 +136,30 @@ assert.match(sampleImage.nextElementSibling.textContent, /chưa tải được/)
 results.push('Missing-image fallback avoids broken-image icons');
 
 assert.equal(document.querySelectorAll('.glightbox').length, 12);
-assert.ok([...document.querySelectorAll('.glightbox')].every(a => /^assets\/photos\/originals\/DSC_\d+\.JPG$/.test(a.getAttribute('href'))));
+assert.ok([...document.querySelectorAll('.glightbox')].every(a => /^assets\/photos\/viewer\/DSC_\d+\.webp$/.test(a.getAttribute('href')) && /^assets\/photos\/originals\/DSC_\d+\.JPG$/.test(a.dataset.original)));
 assert.ok(calls.some(call => Array.isArray(call) && call[0] === 'aos'));
 assert.ok(calls.some(call => Array.isArray(call) && call[0] === 'gallery' && call[1].zoomable));
 results.push('Local gallery/animation integration and direct-image fallbacks');
+
+const galleryContainer = document.createElement('div');
+galleryContainer.className = 'glightbox-container';
+galleryContainer.innerHTML = '<button class="gclose"></button><button class="gnext"></button><button class="gprev"></button>';
+document.body.append(galleryContainer);
+galleryEvents.open();
+assert.equal(document.querySelector('.gallery-original').getAttribute('href'), document.querySelector('.glightbox').dataset.original);
+galleryEvents.slide_changed({ current: { index: 1 } });
+assert.equal(document.querySelector('.gallery-original').getAttribute('href'), document.querySelectorAll('.glightbox')[1].dataset.original);
+galleryEvents.close();
+assert.equal(document.querySelector('.gallery-original'), null);
+results.push('Lightweight gallery previews retain the matching original-photo download');
+
+const beforeScrollReads = scrollHeightReads;
+for (let frame = 0; frame < 200; frame++) {
+  env.scrollY = frame * 30;
+  windowListeners.get('scroll')();
+}
+assert.equal(scrollHeightReads, beforeScrollReads);
+assert.ok(byId('topBtn').classList.contains('is-visible'));
+windowListeners.get('resize')();
+assert.ok(scrollHeightReads > beforeScrollReads);
+results.push('200 scroll updates cause zero document-height reads; resizing refreshes the cached range');

@@ -116,3 +116,44 @@ nav{padding-inline:max(var(--page-gutter),calc((100% - 1080px)/2));max-width:100
  .rsvp-photo-frame::before,.invitation-photo-frame::before{content:'';display:block;padding-top:125%}
  @media(max-width:960px){.hero-photo::before{content:'';display:block;padding-top:150%}}
 }
+
+.result-actions .download-invitation{grid-column:1/-1}
+
+/* RSVP: one shared introduction, then a balanced visual and form. */
+#rsvp .rsvp-layout{max-width:1040px;align-items:center;column-gap:48px;row-gap:34px}
+.rsvp-heading{grid-column:1/-1;width:100%;max-width:none;margin:0;text-align:center}
+.rsvp-heading h2{max-width:none;font-size:clamp(32px,4vw,52px);line-height:1.3;letter-spacing:-.035em}
+.rsvp-heading .eyebrow{margin-bottom:10px}
+.rsvp-heading .ornament{margin:16px auto}
+.rsvp-heading>p:not(.eyebrow){max-width:570px;margin:0 auto;font-size:13px;line-height:1.85;color:var(--muted)}
+#rsvp .rsvp-text{width:100%;min-width:0;text-align:center;align-self:center}
+#rsvp .rsvp-photo-frame{width:100%;max-width:350px;aspect-ratio:4/5;margin:0 auto;border-radius:160px 160px 5px 5px}
+#rsvp .rsvp-photo-frame>img.rsvp-photo{border-radius:152px 152px 2px 2px;object-position:50% 47%}
+#rsvp .rsvp-text>.script{font-size:34px;line-height:1.5;margin:18px auto 0}
+#rsvp .rsvp-card{width:100%;max-width:none;margin:0;padding:28px;align-self:start}
+#rsvp .rsvp-card .formrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#rsvp .rsvp-card label{font-size:11px;line-height:1.6}
+@media(min-width:961px){#rsvp .rsvp-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}}
+@media(min-width:761px) and (max-width:960px){
+ #rsvp .rsvp-layout{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:28px}
+ #rsvp .rsvp-photo-frame{max-width:270px}
+ #rsvp .rsvp-card{padding:24px}
+ #rsvp .rsvp-card .formrow{grid-template-columns:minmax(0,1fr);gap:0}
+ #rsvp .rsvp-text>.script{font-size:29px}
+}
+@media(max-width:760px){
+ #rsvp .rsvp-layout{grid-template-columns:minmax(0,1fr);max-width:600px;gap:26px}
+ #rsvp .rsvp-heading{grid-column:1;grid-row:1}
+ #rsvp .rsvp-card{grid-column:1;grid-row:2;padding:24px 20px}
+ #rsvp .rsvp-text{grid-column:1;grid-row:3}
+ #rsvp .rsvp-photo-frame{max-width:220px}
+ #rsvp .rsvp-text>.script{font-size:30px;margin-top:12px}
+ .rsvp-heading h2{font-size:clamp(32px,6vw,40px)}
+}
+@media(max-width:600px){
+ #rsvp .rsvp-text{display:none}
+ #rsvp .rsvp-card .formrow{grid-template-columns:minmax(0,1fr);gap:0}
+ #rsvp .rsvp-card input,#rsvp .rsvp-card select,#rsvp .rsvp-card textarea{font-size:16px}
+ .rsvp-heading>p:not(.eyebrow){font-size:12px}
+}
+@media(max-width:360px){#rsvp .rsvp-card{padding:22px 16px}.rsvp-heading h2{font-size:31px}}
