@@ -43,7 +43,16 @@
       el.dataset.aosDuration = '800';
     });
     document.querySelectorAll('.event').forEach((el, i) => el.dataset.aosDelay = String(i * 100));
-    AOS.init({ once: true, offset: 45, duration: 800, easing: 'ease-out-cubic', disable: () => reduce.matches });
+    document.querySelectorAll('.overview-heading,.overview-information').forEach((el, i) => {
+      el.dataset.aos = 'fade-up';
+      el.dataset.aosDelay = String(i * 100);
+    });
+    document.querySelectorAll('.gallery-item img').forEach((el, i) => {
+      el.dataset.aos = 'fade';
+      el.dataset.aosDuration = '700';
+      el.dataset.aosDelay = String((i % 2) * 50);
+    });
+    AOS.init({ once: true, mirror: false, offset: 35, duration: 700, easing: 'ease-out-cubic', disableMutationObserver: true, disable: () => reduce.matches });
     reduce.addEventListener('change', () => {
       if (reduce.matches) document.querySelectorAll('[data-aos]').forEach(el => el.removeAttribute('data-aos'));
     });
@@ -74,6 +83,7 @@
       gate.classList.add('gate-done');
       site.inert = false;
       document.body.classList.remove('sealed');
+      site.classList.add('site-entered');
       opened = true;
       opening = false;
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -92,6 +102,7 @@
     gate.classList.remove('opening', 'gate-done');
     gate.removeAttribute('aria-hidden');
     document.body.classList.add('sealed');
+    site.classList.remove('site-entered');
     opened = opening = false;
     $('openGate').disabled = $('seal').disabled = false;
     $('seal').focus({ preventScroll: true });
@@ -105,10 +116,19 @@
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
 
+  let countdownReady = false;
   function updateTimer() {
     const diff = Math.max(0, Math.floor((new Date('2026-12-27T08:30:00+07:00') - Date.now()) / 1000));
     const values = [Math.floor(diff / 86400), Math.floor(diff % 86400 / 3600), Math.floor(diff % 3600 / 60), diff % 60];
-    ['days', 'hours', 'minutes', 'seconds'].forEach((id, i) => $(id).textContent = String(values[i]).padStart(2, '0'));
+    ['days', 'hours', 'minutes', 'seconds'].forEach((id, i) => {
+      const node = $(id), next = String(values[i]).padStart(2, '0');
+      if (node.textContent === next) return;
+      node.textContent = next;
+      if (countdownReady && !reduce.matches && node.animate) node.animate(
+        [{ opacity: .55, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 280, easing: 'ease-out' });
+    });
+    countdownReady = true;
     if (!diff) $('countText').textContent = 'Cảm ơn bạn đã dành tình cảm cho ngày vui của chúng mình.';
   }
   updateTimer();
@@ -196,6 +216,7 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     $('readingProgress').style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
     $('topBtn').classList.toggle('is-visible', scrollY > 480);
+    document.querySelector('nav')?.classList.toggle('is-scrolled', scrollY > 24);
     scrollQueued = false;
   }
   addEventListener('scroll', () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(updateScroll); } }, { passive: true });

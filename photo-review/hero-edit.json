@@ -1,0 +1,12 @@
+{
+  "mode": "built-in image_gen",
+  "use_case": "precise-object-edit",
+  "input": "assets/photos/DSC_7469.webp",
+  "output": "assets/photos/edited/DSC_7469-clean.png",
+  "instruction": "Remove the photographer at the extreme left edge, including raised hands, device, body, legs and shoes. Reconstruct garden foliage, trees, grass and ground. Preserve the bride, groom, faces, pose, clothing, white railing, steps, lighting and full 2:3 framing. No other edits.",
+  "output_dimensions": [
+    1024,
+    1536
+  ],
+  "original_drive_file": "assets/photos/originals/DSC_7469.JPG"
+}

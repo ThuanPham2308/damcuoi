@@ -1,0 +1,15 @@
+{
+  "sections": [
+    "hero",
+    "day-overview paper",
+    "invitation",
+    "countdown",
+    "events",
+    "couple-section section paper",
+    "album",
+    "rsvp",
+    "quote-section"
+  ],
+  "clean_hero_active": true,
+  "missing_assets": []
+}

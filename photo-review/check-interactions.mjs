@@ -119,7 +119,7 @@ assert.match(sampleImage.nextElementSibling.textContent, /chưa tải được/)
 results.push('Missing-image fallback avoids broken-image icons');
 
 assert.equal(document.querySelectorAll('.glightbox').length, 12);
-assert.ok([...document.querySelectorAll('.glightbox')].every(a => a.getAttribute('href').endsWith('.webp')));
+assert.ok([...document.querySelectorAll('.glightbox')].every(a => /^assets\/photos\/originals\/DSC_\d+\.JPG$/.test(a.getAttribute('href'))));
 assert.ok(calls.some(call => Array.isArray(call) && call[0] === 'aos'));
 assert.ok(calls.some(call => Array.isArray(call) && call[0] === 'gallery' && call[1].zoomable));
 results.push('Local gallery/animation integration and direct-image fallbacks');

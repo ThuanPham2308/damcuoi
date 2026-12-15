@@ -4,7 +4,17 @@ Mở `index.html` để xem thiệp. Khi đưa lên hosting, tải `index.html`,
 
 Nhạc tự thử phát lúc vào trang. Nếu trình duyệt chặn âm thanh, nhạc bắt đầu khi khách chạm hoặc mở thiệp. Nút nhạc luôn cho phép tắt/bật.
 
-Ảnh nguồn được cắt khỏi ảnh chụp màn hình, không tăng độ phân giải. Album giữ tỷ lệ ảnh gốc và dùng ảnh nhỏ 480 px khi phù hợp. QR Google Maps là SVG được tạo cục bộ và đã giải mã kiểm tra lại.
+15 ảnh đang dùng được tải trực tiếp từ thư mục Drive của gia đình, đối chiếu đúng tên DSC gốc. Bản JPG nguyên gốc nằm trong `assets/photos/originals/`; album mở các file này khi xem lớn. Trang dùng WebP 640/1280/1920 px tạo từ ảnh gốc để tải phù hợp màn hình. Các bản ảnh chụp màn hình cũ đã được loại khỏi web. Thông tin nguồn và mã SHA-256 nằm trong `assets/photos/photo-sources.json`.
+
+QR Google Maps là SVG được tạo cục bộ và đã giải mã kiểm tra lại.
+
+Ảnh mở đầu DSC_7469 dùng bản đã xóa người đứng ở mép trái bằng imagegen, lưu tại `assets/photos/edited/DSC_7469-clean.png`. Các bản WebP của ảnh chỉnh sửa dùng đúng kích thước đầu ra 1024×1536, không phóng to giả độ phân giải. File JPG gốc từ Drive vẫn nằm trong thư mục originals. Yêu cầu chỉnh ảnh được ghi trong `photo-review/hero-edit.json`.
+
+Thứ tự nội dung: mở thiệp → thông tin ngày giờ/địa điểm nhanh → lời mời và hai gia đình → đếm ngược, lịch hôn lễ và bản đồ → cô dâu/chú rể → album → phúc đáp → lời cảm ơn.
+
+Hiệu ứng được tách tại `assets/effects.css` và `assets/effects.js`: phản hồi khi nhấn nút, xuất hiện theo nhịp khi mở thiệp, chuyển phần bằng cuộn tự nhiên, điểm sáng trên thẻ và hạt sáng trang trí. Hiệu ứng tôn trọng cài đặt giảm chuyển động; trang trí dừng khi ngoài vùng xem hoặc khi tab bị ẩn. AOS dùng `once` và không theo dõi các thay đổi DOM trang trí để giảm việc xử lý lặp lại.
+
+Kiểm tra thêm hiệu ứng và điều hướng: `node photo-review/check-effects.mjs`.
 
 Thư viện được lưu tại chỗ, không phụ thuộc CDN khi mở thiệp:
 

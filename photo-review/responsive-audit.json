@@ -1,0 +1,96 @@
+{
+  "method": "Static CSS constraints; browser not connected",
+  "checks": [
+    {
+      "viewport": 320,
+      "portrait_width_bound": 141.0,
+      "portrait_frame_height": 188.0,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 360,
+      "portrait_width_bound": 155.0,
+      "portrait_frame_height": 206.7,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 375,
+      "portrait_width_bound": 162.5,
+      "portrait_frame_height": 216.7,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 390,
+      "portrait_width_bound": 170.0,
+      "portrait_frame_height": 226.7,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 414,
+      "portrait_width_bound": 182.0,
+      "portrait_frame_height": 242.7,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 480,
+      "portrait_width_bound": 215.0,
+      "portrait_frame_height": 286.7,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 640,
+      "portrait_width_bound": 271.0,
+      "portrait_frame_height": 361.3,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 768,
+      "portrait_width_bound": 271.0,
+      "portrait_frame_height": 361.3,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 800,
+      "portrait_width_bound": 271.0,
+      "portrait_frame_height": 361.3,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 820,
+      "portrait_width_bound": 313.0,
+      "portrait_frame_height": 417.3,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 1024,
+      "portrait_width_bound": 360.0,
+      "portrait_frame_height": 480.0,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 1280,
+      "portrait_width_bound": 360.0,
+      "portrait_frame_height": 480.0,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    },
+    {
+      "viewport": 1440,
+      "portrait_width_bound": 360.0,
+      "portrait_frame_height": 480.0,
+      "pair_inside_container": true,
+      "floating_controls_fit": true
+    }
+  ]
+}
