@@ -1,96 +1,97 @@
 {
-  "method": "Static CSS constraints; browser not connected",
+  "method": "DOM regression and static CSS bounds; connected Chrome unavailable",
   "checks": [
     {
+      "viewport": 280,
+      "portrait_width_max": 121.0,
+      "portrait_height_max": 161.3,
+      "inside_container": true
+    },
+    {
       "viewport": 320,
-      "portrait_width_bound": 141.0,
-      "portrait_frame_height": 188.0,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 141.0,
+      "portrait_height_max": 188.0,
+      "inside_container": true
     },
     {
       "viewport": 360,
-      "portrait_width_bound": 155.0,
-      "portrait_frame_height": 206.7,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 161.0,
+      "portrait_height_max": 214.7,
+      "inside_container": true
     },
     {
       "viewport": 375,
-      "portrait_width_bound": 162.5,
-      "portrait_frame_height": 216.7,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 162.5,
+      "portrait_height_max": 216.7,
+      "inside_container": true
     },
     {
       "viewport": 390,
-      "portrait_width_bound": 170.0,
-      "portrait_frame_height": 226.7,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 170.0,
+      "portrait_height_max": 226.7,
+      "inside_container": true
     },
     {
       "viewport": 414,
-      "portrait_width_bound": 182.0,
-      "portrait_frame_height": 242.7,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 182.0,
+      "portrait_height_max": 242.7,
+      "inside_container": true
     },
     {
-      "viewport": 480,
-      "portrait_width_bound": 215.0,
-      "portrait_frame_height": 286.7,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
-    },
-    {
-      "viewport": 640,
-      "portrait_width_bound": 271.0,
-      "portrait_frame_height": 361.3,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "viewport": 600,
+      "portrait_width_max": 273.0,
+      "portrait_height_max": 364.0,
+      "inside_container": true
     },
     {
       "viewport": 768,
-      "portrait_width_bound": 271.0,
-      "portrait_frame_height": 361.3,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
-    },
-    {
-      "viewport": 800,
-      "portrait_width_bound": 271.0,
-      "portrait_frame_height": 361.3,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 271.0,
+      "portrait_height_max": 361.3,
+      "inside_container": true
     },
     {
       "viewport": 820,
-      "portrait_width_bound": 313.0,
-      "portrait_frame_height": 417.3,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 271.0,
+      "portrait_height_max": 361.3,
+      "inside_container": true
+    },
+    {
+      "viewport": 960,
+      "portrait_width_max": 271.0,
+      "portrait_height_max": 361.3,
+      "inside_container": true
     },
     {
       "viewport": 1024,
-      "portrait_width_bound": 360.0,
-      "portrait_frame_height": 480.0,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 360,
+      "portrait_height_max": 480.0,
+      "inside_container": true
     },
     {
       "viewport": 1280,
-      "portrait_width_bound": 360.0,
-      "portrait_frame_height": 480.0,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 360,
+      "portrait_height_max": 480.0,
+      "inside_container": true
     },
     {
       "viewport": 1440,
-      "portrait_width_bound": 360.0,
-      "portrait_frame_height": 480.0,
-      "pair_inside_container": true,
-      "floating_controls_fit": true
+      "portrait_width_max": 360,
+      "portrait_height_max": 480.0,
+      "inside_container": true
+    },
+    {
+      "viewport": 1920,
+      "portrait_width_max": 360,
+      "portrait_height_max": 480.0,
+      "inside_container": true
+    },
+    {
+      "viewport": 2560,
+      "portrait_width_max": 360,
+      "portrait_height_max": 480.0,
+      "inside_container": true
     }
-  ]
+  ],
+  "image_frames": "PASS",
+  "versioned_assets": "PASS"
 }

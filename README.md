@@ -16,6 +16,8 @@ Hiệu ứng được tách tại `assets/effects.css` và `assets/effects.js`: 
 
 Kiểm tra thêm hiệu ứng và điều hướng: `node photo-review/check-effects.mjs`.
 
+Bố cục cuối cùng nằm trong `assets/responsive.css`, tải sau các lớp giao diện/hiệu ứng. Ảnh chân dung và ảnh cạnh form nằm trong khung tỷ lệ cố định; ảnh con dùng vị trí tuyệt đối để thuộc tính kích thước gốc không kéo dài trang. Tablet dùng bố cục một cột tới 960 px. CSS/JS có tham số phiên bản để tránh cache cũ. Kiểm tra lỗi này: `node photo-review/check-responsive-images.mjs`.
+
 Thư viện được lưu tại chỗ, không phụ thuộc CDN khi mở thiệp:
 
 - [GLightbox 3.3.1](https://github.com/biati-digital/glightbox): album, vuốt, zoom và bàn phím.
