@@ -2,10 +2,14 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
-import shutil, re
+import shutil, re, argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--surge', action='store_true', help='Build a compact package using WebP downloads instead of original JPGs')
+args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parent.parent
-output = ROOT / 'dist'
+output = ROOT / ('dist-surge' if args.surge else 'dist')
 DIST = output.resolve()
 if output.is_symlink() or DIST != output or DIST.parent != ROOT:
     raise RuntimeError('Unsafe output directory')
@@ -18,6 +22,8 @@ for source in (ROOT/'assets').rglob('*'):
     if source.is_symlink():
         raise RuntimeError('Symlinks are not permitted in the public package')
     if source.is_file() and (source.suffix.lower() in extensions or source.name.startswith('LICENSE-')):
+        if args.surge and 'originals' in source.relative_to(ROOT/'assets').parts:
+            continue
         allowed.add(source.relative_to(ROOT))
 for relative in allowed:
     target = DIST / relative
@@ -25,6 +31,13 @@ for relative in allowed:
         raise RuntimeError('Output path escapes the package')
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT/relative, target)
+if args.surge:
+    page = DIST / 'index.html'
+    page.write_text(re.sub(r'assets/photos/originals/([^"/]+)\.[Jj][Pp][Gg]',
+                           r'assets/photos/viewer/\1.webp', page.read_text(encoding='utf-8')), encoding='utf-8')
+    for script in DIST.glob('assets/*.js'):
+        content = script.read_text(encoding='utf-8')
+        script.write_text(content.replace('Tải ảnh gốc', 'Tải ảnh').replace('tải ảnh gốc', 'tải ảnh'), encoding='utf-8')
 shutil.copy2(ROOT/'deployment/_headers', DIST/'_headers')
 allowed.add(Path('_headers'))
 # Remove stale individual files only; no recursive deletion or directory moves.
@@ -53,4 +66,5 @@ for path in DIST.rglob('*'):
             r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b', r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----']
         if any(re.search(pattern,text) for pattern in forbidden):
             raise RuntimeError('Key-like material detected; do not publish: ' + str(path.relative_to(DIST)))
-print('Public package ready: dist/ (' + str(len(allowed)) + ' files; no research pages, source metadata or credentials).')
+size = sum(path.stat().st_size for path in DIST.rglob('*') if path.is_file())
+print(f'Public package ready: {DIST.name}/ ({len(allowed)} files; {size / 1_000_000:.1f} MB).')

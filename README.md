@@ -1,5 +1,7 @@
 # Thiệp cưới Hồng Đào & Thanh Long
 
+Deploy Surge: chạy `python scripts/build_public.py --surge`, rồi `surge.cmd ./dist-surge mungdamcuoi2712.surge.sh`. Bản này dùng WebP cho nút tải ảnh, không đóng gói JPG gốc. Chỉ deploy `dist-surge`, không deploy thư mục gốc.
+
 Mở `index.html` để xem thiệp. Khi đưa lên hosting, chạy `python scripts/build_public.py` rồi **chỉ tải nội dung thư mục `dist/`**. Không tải nguyên repository: gói đã loại thư mục nghiên cứu, ZIP, metadata Drive và các file cấu hình riêng. Xem [BAO-MAT.md](BAO-MAT.md) để biết phạm vi kiểm tra, CSP và cách bật header tại hosting.
 
 Các nút tải/lưu lịch hẹn đã được bỏ. Hướng dẫn cách nhận lời phúc đáp thủ công hoặc thiết lập nhận email tự động nằm trong [HUONG-DAN-PHUC-DAP.md](HUONG-DAN-PHUC-DAP.md).

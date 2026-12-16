@@ -1,5 +1,6 @@
 # Local research, captured pages, generated packages and credentials.
 dist/
+dist-surge/
 photo-review/
 .codex/
 .agents/
