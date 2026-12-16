@@ -16,7 +16,7 @@ Màn hình mở đầu dùng bố cục giấy kem trên nền đỏ rượu, t�
 
 QR Google Maps là SVG được tạo cục bộ và đã giải mã kiểm tra lại.
 
-Ảnh mở đầu DSC_7469 dùng bản đã xóa người đứng ở mép trái bằng imagegen, lưu tại `assets/photos/edited/DSC_7469-clean.png`. Các bản WebP của ảnh chỉnh sửa dùng đúng kích thước đầu ra 1024×1536, không phóng to giả độ phân giải. File JPG gốc từ Drive vẫn nằm trong thư mục originals. Yêu cầu chỉnh ảnh được ghi trong `photo-review/hero-edit.json`.
+Ảnh mở đầu dùng DSC_7469 gốc từ Drive, cắt theo khung dọc trong ảnh người dùng gửi. Các bản WebP rộng 480, 768 và 1234 px nằm trong `assets/photos/responsive/`.
 
 Thứ tự nội dung: mở thiệp → thông tin ngày giờ/địa điểm nhanh → lời mời và hai gia đình → đếm ngược, lịch hôn lễ và bản đồ → cô dâu/chú rể → album → phúc đáp → lời cảm ơn.
 

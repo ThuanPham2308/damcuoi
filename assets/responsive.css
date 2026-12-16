@@ -48,7 +48,7 @@ nav{padding-inline:max(var(--page-gutter),calc((100% - 1080px)/2));max-width:100
  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
  .hero-text{min-height:460px;padding:52px 24px 60px}
  .hero h1{font-size:clamp(58px,10vw,84px)}
- .hero-photo{position:relative;width:100%;max-width:640px;min-height:0;height:auto;aspect-ratio:2/3;margin-inline:auto;align-self:auto}
+ .hero-photo{position:relative;width:100%;max-width:640px;min-height:0;height:auto;aspect-ratio:1234/2047;margin-inline:auto;align-self:auto}
  .hero-stamp{display:none}
  .intro,.rsvp-layout{grid-template-columns:minmax(0,1fr);gap:32px}
  .portrait-wrap{margin-inline:auto;position:relative;top:auto}
@@ -114,7 +114,7 @@ nav{padding-inline:max(var(--page-gutter),calc((100% - 1080px)/2));max-width:100
 @supports not (aspect-ratio:1/1){
  .portrait-frame::before{content:'';display:block;padding-top:133.333%}
  .rsvp-photo-frame::before,.invitation-photo-frame::before{content:'';display:block;padding-top:125%}
- @media(max-width:960px){.hero-photo::before{content:'';display:block;padding-top:150%}}
+ @media(max-width:960px){.hero-photo::before{content:'';display:block;padding-top:165.88%}}
 }
 
 .result-actions .download-invitation{grid-column:1/-1}
